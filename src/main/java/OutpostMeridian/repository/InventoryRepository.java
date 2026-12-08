@@ -21,10 +21,10 @@ public class InventoryRepository {
 
     // Gemmer credits og alle slots. Der bruges én fast inventory_id i dette eksempel.
     public void saveInventory(Inventory inventory) {
-        String updateCredits = "UPDATE inventory_data SET credits = ? WHERE id = 1";
-        String insertCredits = "INSERT INTO inventory_data (id, credits) VALUES (1, ?)";
+        String updateCredits = "UPDATE inventory_status SET credits = ? WHERE id = 1";
+        String insertCredits = "INSERT INTO inventory_status (id, credits) VALUES (1, ?)";
 
-        String deleteSlots = "DELETE FROM inventory_slots WHERE inventory_id = 1";
+        String deleteSlots = "DELETE FROM inventory_slots WHERE inventory_slots.inventory_id = 1";
         String insertSlot = "INSERT INTO inventory_slots " + "(inventory_id, slot_index, item_id, quantity, is_unlocked) " + "VALUES (1, ?, ?, ?, ?)";
 
         try (Connection conn = DatabaseConnection.getConnection()) {
@@ -72,21 +72,25 @@ public class InventoryRepository {
     }
 
     public void loadInventory(Inventory inventory) {
-        String creditsSql = "SELECT credits FROM inventory_data WHERE id = 1";
+        String creditsSql = "SELECT credits, unlocked_slots FROM inventory_status WHERE id = 1";
         String slotsSql = "SELECT slot_index, item_id, quantity, is_unlocked " + "FROM inventory_slots WHERE inventory_id = 1";
 
         try (Connection conn = DatabaseConnection.getConnection()) {
+            int unlockedSlots = 40;
+            // Hent credits og antal unlocked slots
             try (PreparedStatement statement = conn.prepareStatement(creditsSql);
                  ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
                     inventory.setCredits(rs.getInt("credits"));
+                    unlockedSlots = rs.getInt("unlocked_slots");
                 }
             }
-            // Start med at gøre alle slots tomme.
+            // Start med at gøre alle slots tomme
             for (InventorySlot slot : inventory.getSlots()) {
                 slot.clear();
-                slot.setUnlocked(slot.getSlotIndex() <= 40);
+                slot.setUnlocked(slot.getSlotIndex() <= unlockedSlots);
             }
+            // Hent inventory slots fra databasen
             try (PreparedStatement statement = conn.prepareStatement(slotsSql);
                  ResultSet rs = statement.executeQuery()) {
                 while (rs.next()) {
@@ -94,6 +98,7 @@ public class InventoryRepository {
                     int itemId = rs.getInt("item_id");
                     int quantity = rs.getInt("quantity");
                     boolean unlocked = rs.getBoolean("is_unlocked");
+
                     for (InventorySlot slot : inventory.getSlots()) {
                         if (slot.getSlotIndex() == slotIndex) {
                             slot.setUnlocked(unlocked);
@@ -108,7 +113,6 @@ public class InventoryRepository {
                 }
             }
             System.out.println("Inventory er indlæst.");
-
         } catch (SQLException e) {
             System.out.println("Fejl ved indlæsning af inventory.");
             e.printStackTrace();

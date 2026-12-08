@@ -129,10 +129,8 @@ public class GameCli {
 
         System.out.println("Indtast item-id: ");
         int itemId = scanner.nextInt();
-        scanner.nextInt();
         System.out.println("Indtast antal: ");
         int amount = scanner.nextInt();
-        scanner.nextInt();
 
         if (facade.addItem(itemId, amount)) {
             System.out.println("Item tilføjet.");
@@ -146,10 +144,8 @@ public class GameCli {
 
         System.out.println("Indtast slotnummer: ");
         int slotIndex = scanner.nextInt();
-        scanner.nextInt();
         System.out.println("Indtast antal: ");
         int amount = scanner.nextInt();
-        scanner.nextInt();
 
         if (facade.removeItem(slotIndex, amount)) {
             System.out.println("Item fjernet.");
@@ -167,7 +163,6 @@ public class GameCli {
 
         System.out.println("Vælg: ");
         int choice = scanner.nextInt();
-        scanner.nextInt();
 
         switch (choice) {
             case 1:
@@ -204,7 +199,6 @@ public class GameCli {
         showInventory();
         System.out.print("\nIndtast slotnummer: ");
         int slotIndex = scanner.nextInt();
-        scanner.nextLine();
         if (facade.equipItem(slotIndex)) {
             System.out.println("Item udstyret.");
         } else {
@@ -215,7 +209,6 @@ public class GameCli {
     private void upgradeMenu() {
         System.out.print("Hvor mange slots vil du låse op? (100 credits pr. slot): ");
         int amount = scanner.nextInt();
-        scanner.nextLine();
 
         if (facade.upgradeSlots(amount)) {
             System.out.println("Inventory er opgraderet.");
